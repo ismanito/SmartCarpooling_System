@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { Avatar, BigPlate, Stars, kes, minutesUntil, nearestLabel } from './bits.jsx'
+import { Avatar, BigPlate, Stars, kes, minutesUntil, nearestLabel, starFills } from './bits.jsx'
 
 describe('ride bits', () => {
   it('formats shillings', () => {
@@ -39,3 +39,33 @@ describe('ride bits', () => {
     expect(screen.getByText('New')).toBeInTheDocument()
   })
 })
+
+describe('star ratings', () => {
+  const fills = (container) => [...container.querySelectorAll('svg[data-fill]')].map((n) => n.getAttribute('data-fill'))
+
+  it('draws three filled stars and two empty ones for a 3', () => {
+    const { container } = render(<Stars value={3} />)
+    expect(fills(container)).toEqual(['full', 'full', 'full', 'empty', 'empty'])
+    expect(screen.getByRole('img', { name: 'Rated 3.0 out of 5' })).toBeInTheDocument()
+  })
+
+  it('shades half of the fourth star for a 3.5', () => {
+    const { container } = render(<Stars value={3.5} />)
+    expect(fills(container)).toEqual(['full', 'full', 'full', 'half', 'empty'])
+  })
+
+  it('rounds to the nearest half star and keeps the exact number', () => {
+    const { container } = render(<Stars value={4.4} />)
+    expect(fills(container)).toEqual(['full', 'full', 'full', 'full', 'half'])
+    expect(screen.getByText('4.4')).toBeInTheDocument()
+    expect(starFills(4.2)).toEqual(['full', 'full', 'full', 'full', 'empty'])
+    expect(starFills(5)).toEqual(['full', 'full', 'full', 'full', 'full'])
+  })
+
+  it('shows five empty stars and New when nobody has rated yet', () => {
+    const { container } = render(<Stars value={0} />)
+    expect(fills(container)).toEqual(['empty', 'empty', 'empty', 'empty', 'empty'])
+    expect(screen.getByText('New')).toBeInTheDocument()
+  })
+})
+

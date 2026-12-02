@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { Star } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import { PlateTag } from '../ui/PlateTag.jsx'
 
 export const kes = (n) => `KES ${new Intl.NumberFormat('en-KE').format(n || 0)}`
@@ -18,12 +17,49 @@ export function Avatar({ name, size = 48 }) {
   )
 }
 
-export function Stars({ value }) {
+const STAR_PATH =
+  'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'
+
+/** Which of the five stars are full, half or empty for a rating. Ratings round to the nearest half star. */
+export function starFills(value) {
+  const rounded = Math.round((Number(value) || 0) * 2) / 2
+  return [1, 2, 3, 4, 5].map((i) => (rounded >= i ? 'full' : rounded >= i - 0.5 ? 'half' : 'empty'))
+}
+
+/**
+ * A rating drawn as five stars: 3 is three filled stars and two empty outlines, 3.5 is three filled stars and half
+ * of the fourth. The exact number sits beside the stars. No rating yet shows five empty stars and "New".
+ */
+export function StarRow({ value, size = 16, count, className = '' }) {
+  const id = useId()
+  const v = Number(value) || 0
+  const fills = starFills(v)
   return (
-    <span className="inline-flex items-center gap-0.5 text-sm text-ink">
-      <Star size={14} aria-hidden className="fill-gold text-ink" /> {value ? Number(value).toFixed(1) : 'New'}
+    <span className={`inline-flex items-center gap-1.5 text-ink ${className}`}>
+      <span role="img" aria-label={v ? `Rated ${v.toFixed(1)} out of 5` : 'No ratings yet'} className="inline-flex items-center gap-px">
+        {fills.map((fill, i) => (
+          <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden data-fill={fill}>
+            <defs>
+              <clipPath id={`${id}-${i}`}>
+                <rect x="0" y="0" width={fill === 'half' ? 12 : 24} height="24" />
+              </clipPath>
+            </defs>
+            <path d={STAR_PATH} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeOpacity="0.55" />
+            {fill !== 'empty' && <path d={STAR_PATH} fill="var(--color-gold)" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" clipPath={`url(#${id}-${i})`} />}
+          </svg>
+        ))}
+      </span>
+      <span className="font-medium" style={{ fontSize: Math.max(12, size * 0.8) }}>
+        {v ? v.toFixed(1) : 'New'}
+        {count > 0 && <span className="ml-1 font-normal text-ink/70">({count})</span>}
+      </span>
     </span>
   )
+}
+
+/** A rating, drawn as stars. */
+export function Stars({ value, size = 14, count }) {
+  return <StarRow value={value} size={size} count={count} />
 }
 
 /** Plate number, big and clear, so the rider can match the car at the kerb. */

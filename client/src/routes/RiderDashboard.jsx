@@ -4,7 +4,7 @@ import { CalendarClock, ChevronRight, MapPin, ShieldCheck } from 'lucide-react'
 import { Button } from '../components/ui/Button.jsx'
 import { Alert } from '../components/ui/Panel.jsx'
 import { Spinner } from '../components/ui/Spinner.jsx'
-import { kes } from '../components/ride/bits.jsx'
+import { Stars, kes } from '../components/ride/bits.jsx'
 import { formatWhen } from '../components/rides/RideBits.jsx'
 import { LineChart, Mini, Ring, Segmented, Tile } from '../components/charts/Charts.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -68,6 +68,7 @@ export default function RiderDashboard() {
           <p className="text-[11px] font-medium tracking-wider text-ink/85 uppercase">{profile.personType === 'staff' ? 'Staff' : 'Student'} dashboard</p>
           <h1 className="truncate font-display text-4xl leading-none font-semibold tracking-wide text-ink-deep uppercase md:text-5xl">Hi, {profile.fullName.split(' ')[0]}</h1>
         </div>
+        <Stars value={profile.avgRating} size={20} />
         <div className="hidden gap-2 sm:flex">
           <Button to="/ride" size="sm"><MapPin size={16} aria-hidden /> Ride now</Button>
           <Button to="/ride" size="sm" variant="secondary"><CalendarClock size={16} aria-hidden /> Book for later</Button>

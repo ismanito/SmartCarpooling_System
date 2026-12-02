@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Clock, MapPin, Phone, Star, Users } from 'lucide-react'
+import { StarRow } from '../ride/bits.jsx'
 import { api } from '../../lib/api'
 import { PlateTag } from '../ui/PlateTag'
 
@@ -186,11 +187,7 @@ export function MatchFacts({ match }) {
 
 export function Rating({ value }) {
   if (!value) return <span className="text-xs text-ink/85">New member</span>
-  return (
-    <span className="inline-flex items-center gap-0.5 text-xs text-ink/85">
-      <Star size={12} aria-hidden className="fill-gold text-ink" /> {Number(value).toFixed(1)}
-    </span>
-  )
+  return <StarRow value={value} size={12} />
 }
 
 /** Five stars to rate someone after a finished trip. */

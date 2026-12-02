@@ -53,7 +53,7 @@ function Dashboard() {
           <p className="text-[11px] font-medium tracking-wider text-ink/85 uppercase">Driver dashboard</p>
           <h1 className="truncate font-display text-4xl leading-none font-semibold tracking-wide text-ink-deep uppercase md:text-5xl">Hi, {profile.fullName.split(' ')[0]}</h1>
         </div>
-        <Stars value={data.rating.average} />
+        <Stars value={data.rating.average} size={20} count={data.rating.count} />
       </header>
       {(error || problem) && <Alert tone="error">{problem || error}</Alert>}
 
